@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>お出かけ・旅行しおりアプリ（フル機能版）</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-hover: #334155;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --success: #4ade80;
+      --warn: #fbbf24;
+      --danger: #f87171;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    header {
+      background-color: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .title-area {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .title-area input[type="text"] {
+      background: transparent;
+      border: 1px dashed transparent;
+      color: var(--accent);
+      font-size: 1.25rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .title-area input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      background-color: var(--bg);
+    }
+
+    .trip-date-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-left: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .trip-date-row input[type="date"] {
+      background-color: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+
+    .days-badge {
+      font-weight: 700;
+      color: var(--success);
+      background: rgba(74, 222, 128, 0.12);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
+
+    .clock-box {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .live-clock {
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      letter-spacing: 0.04em;
+    }
+
+    .live-date {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .next-event {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--warn);
+      background: rgba(251, 191, 36, 0.12);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-header h2 {
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .add-form {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"], input[type="time"], input[type="number"], textarea {
+      background-color: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .grow { flex: 1; min-width: 110px; }
+
+    button, a.map-btn {
+      background-color: var(--panel-hover);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    button:hover, a.map-btn:hover { background-color: #475569; }
+
+    button.primary {
+      background-color: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover { background-color: var(--accent-hover); }
+
+    button.small, a.map-btn.small {
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+
+    a.map-btn.small {
+      background-color: rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: var(--accent);
+    }
+
+    a.map-btn.small:hover {
+      background-color: rgba(56, 189, 248, 0.28);
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .item-row {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .item-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-left input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 3px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .plan-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .plan-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .plan-place {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .done-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .time-tag {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .price-tag {
+      font-weight: 700;
+      color: var(--success);
+      white-space: nowrap;
+    }
+
+    /* 予算バー */
+    .budget-box {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .budget-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+    }
+
+    .budget-top input[type="number"] {
+      width: 110px;
+      padding: 4px 8px;
+    }
+
+    .remain-text {
+      font-weight: 700;
+      color: var(--success);
+    }
+
+    .remain-text.warn { color: var(--warn); }
+    .remain-text.over { color: var(--danger); }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background-color: var(--panel-hover);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--accent);
+      width: 0%;
+      transition: width 0.2s, background-color 0.2s;
+    }
+
+    /* 割り勘ミニ電卓 */
+    .split-box {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .split-result {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    #freeMemo {
+      width: 100%;
+      min-height: 140px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .empty-msg {
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-align: center;
+      padding: 14px 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="title-area">
+      <input type="text" id="tripTitle" value="✈️ お出かけ・旅行しおり" oninput="saveAll()" />
+      <div class="trip-date-row">
+        <label for="tripDate">出発日:</label>
+        <input type="date" id="tripDate" onchange="saveAll(); updateClock();" />
+        <span class="days-badge" id="daysCountdown">日程未設定</span>
+      </div>
+    </div>
+
+    <div class="clock-box">
+      <div>
+        <div class="live-date" id="liveDate">----/--/-- (---)</div>
+        <div class="live-clock" id="liveClock">00:00:00</div>
+      </div>
+      <div class="next-event" id="nextEventBadge">次の予定を計算中...</div>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" onclick="downloadTripTxt()">💾 しおりを.txt保存</button>
+      <button type="button" onclick="resetDemo()">初期データに戻す</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. タイムスケジュール＆場所指定 -->
+    <section class="card">
+      <div class="card-header">
+        <h2>🕒 スケジュール＆場所</h2>
+        <span class="badge" id="planBadge">0件</span>
+      </div>
+      <div class="add-form">
+        <input type="time" id="planTime" value="10:00" />
+        <input type="text" id="planText" class="grow" placeholder="予定（例: 集合・ランチ）" onkeydown="if(event.key==='Enter') addPlan()" />
+        <input type="text" id="planPlace" class="grow" placeholder="場所名（例: 名古屋駅 銀の時計）" onkeydown="if(event.key==='Enter') addPlan()" />
+        <button type="button" class="primary" onclick="addPlan()">追加</button>
+      </div>
+      <div class="list" id="planList"></div>
+    </section>
+
+    <!-- 2. 持ち物チェックリスト -->
+    <section class="card">
+      <div class="card-header">
+        <h2>🎒 持ち物チェック</h2>
+        <span class="badge" id="packBadge">0 / 0</span>
+      </div>
+      <div class="add-form">
+        <input type="text" id="packInput" class="grow" placeholder="持ち物を追加（例: 充電器）" onkeydown="if(event.key==='Enter') addPack()" />
+        <button type="button" class="primary" onclick="addPack()">追加</button>
+      </div>
+      <div class="list" id="packList"></div>
+    </section>
+
+    <!-- 3. 予算＆お小遣いメモ -->
+    <section class="card">
+      <div class="card-header">
+        <h2>💴 予算＆お小遣い</h2>
+        <span class="badge" id="totalCostBadge">合計 0円</span>
+      </div>
+
+      <div class="budget-box">
+        <div class="budget-top">
+          <div>
+            予算: <input type="number" id="budgetInput" placeholder="例: 5000" oninput="saveAll(); renderCosts();" /> 円
+          </div>
+          <div class="remain-text" id="remainText">残り: 未設定</div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="budgetBar"></div>
+        </div>
+      </div>
+
+      <div class="add-form">
+        <input type="text" id="costName" class="grow" placeholder="買ったもの・交通費" />
+        <input type="number" id="costPrice" style="width: 100px;" placeholder="金額(円)" onkeydown="if(event.key==='Enter') addCost()" />
+        <button type="button" class="primary" onclick="addCost()">追加</button>
+      </div>
+      <div class="list" id="costList"></div>
+    </section>
+
+    <!-- 4. お土産・ほしいものリスト -->
+    <section class="card">
+      <div class="card-header">
+        <h2>🎁 お土産・買いたい物</h2>
+        <span class="badge" id="souvenirBadge">0 / 0</span>
+      </div>
+      <div class="add-form">
+        <input type="text" id="souvenirInput" class="grow" placeholder="お土産・グッズ（例: 家族へのお菓子）" onkeydown="if(event.key==='Enter') addSouvenir()" />
+        <button type="button" class="primary" onclick="addSouvenir()">追加</button>
+      </div>
+      <div class="list" id="souvenirList"></div>
+    </section>
+
+    <!-- 5. 割り勘ミニ電卓＆自由メモ -->
+    <section class="card">
+      <div class="card-header">
+        <h2>🧮 割り勘電卓 ＆ 📝 メモ</h2>
+        <span class="badge">自動保存</span>
+      </div>
+
+      <div class="split-box">
+        <div style="font-size: 0.82rem; color: var(--muted); font-weight: 700;">ミニ割り勘計算機</div>
+        <div class="add-form">
+          <input type="number" id="splitTotal" class="grow" placeholder="合計金額 (円)" oninput="calcSplit()" />
+          <input type="number" id="splitPeople" style="width: 85px;" value="2" min="1" placeholder="人数" oninput="calcSplit()" />
+        </div>
+        <div class="split-result" id="splitResult">1人あたり: 0円</div>
+      </div>
+
+      <textarea id="freeMemo" placeholder="電車の番線、ロッカーの場所、集合メモなどを自由に書けます..." oninput="saveAll()"></textarea>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "my_trip_app_v3";
+
+    const defaultData = {
+      title: "✈️ お出かけ・旅行しおり",
+      tripDate: "",
+      budget: 5000,
+      packs: [
+        { text: "スマホ・モバイルバッテリー", done: false },
+        { text: "財布・交通系ICカード", done: false },
+        { text: "イヤホン・飲み物", done: false }
+      ],
+      plans: [
+        { time: "09:30", text: "出発・駅に集合", place: "尾張一宮駅", done: false },
+        { time: "12:00", text: "お昼ごはん", place: "大須商店街", done: false }
+      ],
+      costs: [],
+      souvenirs: [
+        { text: "自分用お土産・グッズ", done: false }
+      ],
+      memo: ""
+    };
+
+    let state = JSON.parse(JSON.stringify(defaultData));
+
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          state = { ...JSON.parse(JSON.stringify(defaultData)), ...JSON.parse(saved) };
+        }
+      } catch (e) {}
+
+      document.getElementById("tripTitle").value = state.title;
+      document.getElementById("tripDate").value = state.tripDate || "";
+      document.getElementById("budgetInput").value = state.budget || "";
+      document.getElementById("freeMemo").value = state.memo || "";
+
+      renderAll();
+      updateClock();
+      setInterval(updateClock, 1000);
+    });
+
+    function saveAll() {
+      state.title = document.getElementById("tripTitle").value;
+      state.tripDate = document.getElementById("tripDate").value;
+      state.budget = Number(document.getElementById("budgetInput").value) || 0;
+      state.memo = document.getElementById("freeMemo").value;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    // --- 時計＆日程＆次予定カウントダウン ---
+    function updateClock() {
+      const now = new Date();
+      const days = ["日", "月", "火", "水", "木", "金", "土"];
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      const w = days[now.getDay()];
+
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+
+      document.getElementById("liveDate").textContent = `${y}/${m}/${d} (${w})`;
+      document.getElementById("liveClock").textContent = `${hh}:${mm}:${ss}`;
+
+      // 出発日までの日数計算
+      const daysBadge = document.getElementById("daysCountdown");
+      if (!state.tripDate) {
+        daysBadge.textContent = "日程未設定";
+      } else {
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const [ty, tm, td] = state.tripDate.split("-").map(Number);
+        const targetStart = new Date(ty, tm - 1, td);
+        const diffDays = Math.round((targetStart - todayStart) / (1000 * 60 * 60 * 24));
+
+        if (diffDays > 0) {
+          daysBadge.textContent = `出発まであと ${diffDays} 日！`;
+        } else if (diffDays === 0) {
+          daysBadge.textContent = "🎉 今日はお出かけ当日！";
+        } else {
+          daysBadge.textContent = `出発から ${Math.abs(diffDays)} 日経過`;
+        }
+      }
+
+      // 次の予定カウントダウン
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+      const upcoming = state.plans
+        .filter(p => !p.done && p.time && p.time.includes(":"))
+        .map(p => {
+          const [ph, pm] = p.time.split(":").map(Number);
+          return { ...p, totalMin: ph * 60 + pm };
+        })
+        .filter(p => p.totalMin >= nowMinutes)
+        .sort((a, b) => a.totalMin - b.totalMin)[0];
+
+      const badge = document.getElementById("nextEventBadge");
+      if (!upcoming) {
+        badge.textContent = "今日の残り予定なし";
+      } else {
+        const diff = upcoming.totalMin - nowMinutes;
+        if (diff === 0) {
+          badge.textContent = `🔔 いま「${upcoming.text}」の時間！`;
+        } else {
+          const h = Math.floor(diff / 60);
+          const min = diff % 60;
+          const timeLeft = h > 0 ? `${h}時間${min}分後` : `${min}分後`;
+          badge.textContent = `⏳ 次: ${upcoming.time} ${upcoming.text}（あと${timeLeft}）`;
+        }
+      }
+    }
+
+    // --- スケジュール＆場所 ---
+    function addPlan() {
+      const time = document.getElementById("planTime").value || "--:--";
+      const textInput = document.getElementById("planText");
+      const placeInput = document.getElementById("planPlace");
+      const text = textInput.value.trim();
+      const place = placeInput.value.trim();
+      if (!text) return;
+
+      state.plans.push({ time, text, place, done: false });
+      state.plans.sort((a, b) => a.time.localeCompare(b.time));
+      textInput.value = "";
+      placeInput.value = "";
+      saveAll();
+      renderPlans();
+      updateClock();
+    }
+
+    function togglePlan(i) {
+      state.plans[i].done = !state.plans[i].done;
+      saveAll();
+      renderPlans();
+      updateClock();
+    }
+
+    function deletePlan(i) {
+      state.plans.splice(i, 1);
+      saveAll();
+      renderPlans();
+      updateClock();
+    }
+
+    function renderPlans() {
+      const list = document.getElementById("planList");
+      document.getElementById("planBadge").textContent = state.plans.length + "件";
+
+      if (state.plans.length === 0) {
+        list.innerHTML = '<div class="empty-msg">時間・予定・場所を追加しよう！</div>';
+        return;
+      }
+
+      list.innerHTML = state.plans.map((p, i) => {
+        const mapUrl = p.place
+          ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.place)
+          : "";
+
+        return `
+          <div class="item-row">
+            <label class="item-left" style="cursor:pointer;">
+              <input type="checkbox" ${p.done ? "checked" : ""} onchange="togglePlan(${i})" />
+              <div class="plan-info">
+                <div class="plan-main">
+                  <span class="time-tag">${escapeHtml(p.time)}</span>
+                  <span class="${p.done ? "done-text" : ""}">${escapeHtml(p.text)}</span>
+                </div>
+                ${p.place ? `<div class="plan-place">📍 ${escapeHtml(p.place)}</div>` : ""}
+              </div>
+            </label>
+            <div class="item-actions">
+              ${p.place ? `<a class="map-btn small" href="${mapUrl}" target="_blank" rel="noopener">地図</a>` : ""}
+              <button type="button" class="small" onclick="deletePlan(${i})">削除</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // --- 持ち物 ---
+    function addPack() {
+      const input = document.getElementById("packInput");
+      const text = input.value.trim();
+      if (!text) return;
+      state.packs.push({ text, done: false });
+      input.value = "";
+      saveAll();
+      renderPacks();
+    }
+
+    function togglePack(i) {
+      state.packs[i].done = !state.packs[i].done;
+      saveAll();
+      renderPacks();
+    }
+
+    function deletePack(i) {
+      state.packs.splice(i, 1);
+      saveAll();
+      renderPacks();
+    }
+
+    function renderPacks() {
+      const list = document.getElementById("packList");
+      const doneCount = state.packs.filter(p => p.done).length;
+      document.getElementById("packBadge").textContent = doneCount + " / " + state.packs.length;
+
+      if (state.packs.length === 0) {
+        list.innerHTML = '<div class="empty-msg">持ち物を追加してみよう！</div>';
+        return;
+      }
+
+      list.innerHTML = state.packs.map((p, i) => `
+        <div class="item-row">
+          <label class="item-left" style="cursor:pointer;">
+            <input type="checkbox" ${p.done ? "checked" : ""} onchange="togglePack(${i})" />
+            <span class="${p.done ? "done-text" : ""}">${escapeHtml(p.text)}</span>
+          </label>
+          <button type="button" class="small" onclick="deletePack(${i})">削除</button>
+        </div>
+      `).join("");
+    }
+
+    // --- 予算＆お小遣い ---
+    function addCost() {
+      const nameInput = document.getElementById("costName");
+      const priceInput = document.getElementById("costPrice");
+      const name = nameInput.value.trim();
+      const price = Number(priceInput.value);
+      if (!name || isNaN(price) || price <= 0) return;
+      state.costs.push({ name, price });
+      nameInput.value = "";
+      priceInput.value = "";
+      saveAll();
+      renderCosts();
+    }
+
+    function deleteCost(i) {
+      state.costs.splice(i, 1);
+      saveAll();
+      renderCosts();
+    }
+
+    function renderCosts() {
+      const list = document.getElementById("costList");
+      const total = state.costs.reduce((sum, c) => sum + c.price, 0);
+      document.getElementById("totalCostBadge").textContent = "合計 " + total.toLocaleString() + "円";
+
+      const remainEl = document.getElementById("remainText");
+      const barEl = document.getElementById("budgetBar");
+      const budget = state.budget || 0;
+
+      if (budget <= 0) {
+        remainEl.textContent = "残り: 予算未設定";
+        remainEl.className = "remain-text";
+        barEl.style.width = "0%";
+      } else {
+        const remain = budget - total;
+        const pct = Math.min(100, Math.round((total / budget) * 100));
+        barEl.style.width = pct + "%";
+
+        if (remain < 0) {
+          remainEl.textContent = `予算オーバー (${Math.abs(remain).toLocaleString()}円超過)`;
+          remainEl.className = "remain-text over";
+          barEl.style.backgroundColor = "var(--danger)";
+        } else if (pct >= 80) {
+          remainEl.textContent = `残り ${remain.toLocaleString()}円`;
+          remainEl.className = "remain-text warn";
+          barEl.style.backgroundColor = "var(--warn)";
+        } else {
+          remainEl.textContent = `残り ${remain.toLocaleString()}円`;
+          remainEl.className = "remain-text";
+          barEl.style.backgroundColor = "var(--accent)";
+        }
+      }
+
+      if (state.costs.length === 0) {
+        list.innerHTML = '<div class="empty-msg">使ったお金をメモすると残高が計算されます</div>';
+        return;
+      }
+
+      list.innerHTML = state.costs.map((c, i) => `
+        <div class="item-row">
+          <div class="item-left">
+            <span>${escapeHtml(c.name)}</span>
+          </div>
+          <span class="price-tag">${c.price.toLocaleString()}円</span>
+          <button type="button" class="small" onclick="deleteCost(${i})">削除</button>
+        </div>
+      `).join("");
+    }
+
+    // --- お土産リスト ---
+    function addSouvenir() {
+      const input = document.getElementById("souvenirInput");
+      const text = input.value.trim();
+      if (!text) return;
+      state.souvenirs.push({ text, done: false });
+      input.value = "";
+      saveAll();
+      renderSouvenirs();
+    }
+
+    function toggleSouvenir(i) {
+      state.souvenirs[i].done = !state.souvenirs[i].done;
+      saveAll();
+      renderSouvenirs();
+    }
+
+    function deleteSouvenir(i) {
+      state.souvenirs.splice(i, 1);
+      saveAll();
+      renderSouvenirs();
+    }
+
+    function renderSouvenirs() {
+      const list = document.getElementById("souvenirList");
+      const doneCount = state.souvenirs.filter(s => s.done).length;
+      document.getElementById("souvenirBadge").textContent = doneCount + " / " + state.souvenirs.length;
+
+      if (state.souvenirs.length === 0) {
+        list.innerHTML = '<div class="empty-msg">買いたいお土産をメモしよう！</div>';
+        return;
+      }
+
+      list.innerHTML = state.souvenirs.map((s, i) => `
+        <div class="item-row">
+          <label class="item-left" style="cursor:pointer;">
+            <input type="checkbox" ${s.done ? "checked" : ""} onchange="toggleSouvenir(${i})" />
+            <span class="${s.done ? "done-text" : ""}">${escapeHtml(s.text)}</span>
+          </label>
+          <button type="button" class="small" onclick="deleteSouvenir(${i})">削除</button>
+        </div>
+      `).join("");
+    }
+
+    // --- 割り勘電卓 ---
+    function calcSplit() {
+      const total = Number(document.getElementById("splitTotal").value) || 0;
+      const people = Math.max(1, Number(document.getElementById("splitPeople").value) || 1);
+      const perPerson = Math.ceil(total / people);
+      document.getElementById("splitResult").textContent = `1人あたり: ${perPerson.toLocaleString()}円`;
+    }
+
+    function renderAll() {
+      renderPlans();
+      renderPacks();
+      renderCosts();
+      renderSouvenirs();
+    }
+
+    function resetDemo() {
+      state = JSON.parse(JSON.stringify(defaultData));
+      document.getElementById("tripTitle").value = state.title;
+      document.getElementById("tripDate").value = "";
+      document.getElementById("budgetInput").value = state.budget;
+      document.getElementById("freeMemo").value = "";
+      saveAll();
+      renderAll();
+      updateClock();
+    }
+
+    function downloadTripTxt() {
+      const totalCost = state.costs.reduce((s, c) => s + c.price, 0);
+      const lines = [
+        state.title + (state.tripDate ? " (" + state.tripDate + ")" : ""),
+        "==============================",
+        "【タイムスケジュール】",
+        ...state.plans.map(p => `${p.time}  ${p.text}${p.place ? " (@" + p.place + ")" : ""}${p.done ? " [完了]" : ""}`),
+        "",
+        "【持ち物リスト】",
+        ...state.packs.map(p => (p.done ? "[済] " : "[ ] ") + p.text),
+        "",
+        "【お土産・買いたい物】",
+        ...state.souvenirs.map(s => (s.done ? "[済] " : "[ ] ") + s.text),
+        "",
+        "【予算・使ったお金】",
+        "予算: " + (state.budget || 0).toLocaleString() + "円",
+        ...state.costs.map(c => "・" + c.name + ": " + c.price.toLocaleString() + "円"),
+        "合計支出: " + totalCost.toLocaleString() + "円",
+        "",
+        "【自由メモ】",
+        state.memo || "(なし)"
+      ];
+
+      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "trip_plan.txt";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
